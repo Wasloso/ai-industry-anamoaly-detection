@@ -1,4 +1,21 @@
-# Earlier experiments
+# Experiments
+
+## PatchCore on bottles and capsules
+
+Run the comparison with both MVTec AD category folders under the same root:
+
+```bash
+uv run --locked python experiments/patchcore_bottle_capsule.py --root data/mvtec_ad --output artifacts/patchcore-bottle-capsule
+```
+
+The script fits a bottle-only bank and a shared bottle/capsule bank with 256 feature
+vectors each. Each run calibrates on the normal calibration splits of its source
+categories. It evaluates each bank on the same official test images, reporting
+image AUROC, average precision, false alarms, detected defects, and pixel AP on
+256 × 256 maps and reference masks. The output contains both calibrated artifacts,
+`results.json`, and example overlays for both categories.
+
+## Earlier experiments
 
 These files preserve previous feasibility work. They are not the new two-model
 Anomalib workflow or an accuracy comparison.
