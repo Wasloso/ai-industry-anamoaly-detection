@@ -2,20 +2,29 @@
 
 Projekt na przedmiot **Algorytmy sztucznej inteligencji w Przemyśle 4.0**.
 
-Porównujemy PatchCore i PaDiM z biblioteki Anomalib. Docelowo będzie to prosta
-aplikacja Streamlit: użytkownik wskaże obrazy, uruchomi analizę, obejrzy wyniki
-obu metod i pobierze zestawienie oraz wizualizacje. Analiza odbywa się na żądanie.
+Porównujemy PatchCore i PaDiM z biblioteki Anomalib. Każdą metodę dopasowujemy
+i kalibrujemy osobno dla każdej kategorii produktu. W aplikacji Streamlit
+użytkownik wybierze kategorię oraz obrazy, uruchomi analizę i pobierze wyniki
+oraz wizualizacje.
 
 ## Obecny etap
 
 - Zależności Anomalib, PyTorch i Streamlit oraz lockfile.
-- Wstępne konfiguracje obu modeli i wspólnego przygotowania obrazów.
+- Konfiguracje obu modeli i wspólnego przygotowania obrazów.
 - Sprawdzenie konstrukcji modeli bez uczenia i pobierania wag.
 - Loader MVTec AD, trwały podział danych i podgląd obrazów/masek.
+- Dopasowanie, zapis i ponowny odczyt obu modeli oraz scoring zdjęć z zapisem surowych map.
+- Polecenie `defect model search` dobiera parametry na walidacji i eksportuje `best.yaml`.
+- Kalibracja progów, decyzje dla nowych zdjęć oraz zapis masek, map kolorów i nakładek.
+- Polecenie `defect benchmark` ocenia pary modeli na podziałach testowych i eksportuje
+  wyniki dla kategorii, średnie makro i decyzje dla poszczególnych obrazów.
+- Polecenie `defect benchmark-aggregate` scala wyniki kategorii do wspólnych
+  tabel, w tym precyzję, czułość i F1.
+- Polecenie `defect profile` mierzy czas predykcji i szczytową pamięć osobno dla każdego modelu.
 
-Dopasowanie i zapis modeli Anomalib, ich porównanie oraz aplikacja z eksportem
-są kolejnymi krokami. Nie ma jeszcze polecenia analizy dla nowych modeli ani
-gotowej aplikacji. Wcześniejszy własny PatchCore pozostał jako eksperyment.
+Kolejne kroki obejmują rozszerzenie benchmarku o nowe kategorie, eksperymenty
+transferu i aplikację z eksportem.
+Wcześniejszy własny PatchCore pozostał jako eksperyment.
 
 ## Uruchomienie
 
@@ -43,11 +52,14 @@ na CPU. Pierwsza instalacja może pobrać kilka GB zależności.
 | `configs/mvtec-bottle-patchcore.yaml` | ResNet-18, warstwy 2/3, coreset 1%, 9 sąsiadów |
 | `configs/mvtec-bottle-padim.yaml` | ResNet-18, warstwy 2/3, 100 cech do modelowania rozkładu |
 
-Oba modele mają wspólny preprocessing: skalowanie bez wycinania środka
-i normalizację ImageNet. Domyślny postprocessing Anomalib jest wyłączony;
-kalibracja progów na wydzielonych poprawnych obrazach wymaga jeszcze integracji.
-`build_model` wymaga jawnego wyboru `pretrained`; przyszłe dopasowanie powinno
-korzystać z wytrenowanych wag, inaczej niż obecne sprawdzenie konfiguracji.
+Dla kapsułek używamy analogicznych plików `configs/mvtec-capsule*.yaml`.
+Każda kategoria ma własny manifest, modele i progi.
+
+Oba modele korzystają ze skalowania bez wycinania środka i normalizacji ImageNet.
+`defect model fit` używa wstępnie wytrenowanego ekstraktora. `defect model score`
+wczytuje zapisany stan i generuje surowe wyniki. `defect model calibrate`
+wyznacza progi na wydzielonych poprawnych obrazach, a `defect model predict`
+używa tych progów i generuje wizualizacje.
 
 ## Dane i dalsza praca
 
