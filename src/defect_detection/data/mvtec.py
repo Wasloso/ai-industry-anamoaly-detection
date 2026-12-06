@@ -15,6 +15,11 @@ from defect_detection.config import DataConfig
 SPLITS = ("train", "validation", "calibration", "test")
 
 
+def image_tensor(image: Image.Image, image_size: int) -> torch.Tensor:
+    resized = image.convert("RGB").resize((image_size, image_size), Image.Resampling.BILINEAR)
+    return pil_to_tensor(resized).float() / 255
+
+
 @dataclass
 class Sample:
     image_path: str
@@ -162,8 +167,7 @@ class MVTecDataset(Dataset):
         sample = self.samples[index]
         size = (self.image_size, self.image_size)
         with Image.open(self.root / sample["image_path"]) as image:
-            image = image.convert("RGB").resize(size, Image.Resampling.BILINEAR)
-            tensor = pil_to_tensor(image).float() / 255
+            tensor = image_tensor(image, self.image_size)
         mask = torch.zeros(self.image_size, self.image_size, dtype=torch.bool)
         if sample["mask_path"]:
             with Image.open(self.root / sample["mask_path"]) as image:
