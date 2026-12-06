@@ -115,7 +115,11 @@ def load_model_config(path: Path) -> tuple[DataConfig, dict]:
         or len(set(layers)) != len(layers)
     ):
         raise ValueError("layers must contain distinct feature layer names")
-    parameters = model["parameters"]
+    validate_model_parameters(name, model["parameters"])
+    return load_data_config(path.parent / values["data"]), model
+
+
+def validate_model_parameters(name: str, parameters: dict) -> None:
     allowed = {"coreset_sampling_ratio", "num_neighbors"} if name == "patchcore" else {"n_features"}
     if not isinstance(parameters, dict) or set(parameters) - allowed:
         raise ValueError(f"Unsupported parameters for {name}")
@@ -125,4 +129,3 @@ def load_model_config(path: Path) -> tuple[DataConfig, dict]:
                 raise ValueError("coreset_sampling_ratio must be between 0 and 1")
         elif type(value) is not int or value < 1:
             raise ValueError(f"{key} must be a positive integer")
-    return load_data_config(path.parent / values["data"]), model
